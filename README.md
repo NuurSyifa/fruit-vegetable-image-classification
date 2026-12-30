@@ -1,149 +1,238 @@
-# 🍃 Fruit & Vegetable Freshness Classification
+# 🍃 FreshCheck
+### Fruit & Vegetable Freshness Classification
+
+Aplikasi klasifikasi kesegaran buah dan sayuran berbasis **Deep Learning** menggunakan Custom Convolutional Neural Network (CNN) dan MobileNetV2. FreshCheck membantu pengguna mencoba prediksi kategori gambar melalui aplikasi web interaktif.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-orange?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![License](https://img.shields.io/badge/Project-Academic-green)](#informasi-proyek)
+[![Project](https://img.shields.io/badge/Project-Academic-green)](#informasi-proyek)
 
-Proyek akhir mata kuliah Deep Learning untuk mengklasifikasikan kesegaran buah dan sayuran berdasarkan citra menggunakan **Custom Convolutional Neural Network (CNN)** dan **MobileNetV2**.
+<p align="center">
+  <a href="https://fruit-vegetable-image-classification-fipnqbhjqpgk7yazymylad.streamlit.app/"><strong>🚀 Buka Live Demo FreshCheck</strong></a>
+</p>
 
-## Deskripsi
+---
 
-Proyek ini membandingkan dua pendekatan deep learning dalam mengidentifikasi gambar buah dan sayuran ke dalam kategori **segar** dan **tidak segar**. Tahapan pengerjaan meliputi eksplorasi data, preprocessing, pelatihan model, evaluasi, dan pengembangan aplikasi web menggunakan Streamlit.
+## 📑 Daftar Isi
 
-## Tujuan
+- [Tentang Proyek](#-tentang-proyek)
+- [Tujuan](#-tujuan)
+- [Dataset](#-dataset)
+- [Alur Metodologi](#-alur-metodologi)
+- [Model Deep Learning](#-model-deep-learning)
+- [Evaluasi Model](#-evaluasi-model)
+- [Fitur Aplikasi](#-fitur-aplikasi)
+- [Teknologi](#-teknologi)
+- [Struktur Repository](#-struktur-repository)
+- [Instalasi dan Menjalankan Aplikasi](#-instalasi-dan-menjalankan-aplikasi)
+- [Informasi Proyek](#-informasi-proyek)
+- [Referensi](#-referensi)
 
-- Menyiapkan dan mengeksplorasi dataset citra buah dan sayuran.
+## 🍏 Tentang Proyek
+
+**Fruit & Vegetable Freshness Classification** merupakan proyek akhir mata kuliah Deep Learning yang berfokus pada klasifikasi kesegaran buah dan sayuran berdasarkan citra digital. Proyek ini mengimplementasikan dan membandingkan dua pendekatan, yaitu Custom CNN dan transfer learning menggunakan MobileNetV2.
+
+Seluruh proses eksperimen mencakup eksplorasi dataset, preprocessing, pelatihan model, evaluasi, hingga integrasi model ke aplikasi web bernama **FreshCheck**.
+
+## 🎯 Tujuan
+
+- Mengeksplorasi karakteristik dataset citra buah dan sayuran.
+- Menyiapkan data untuk proses pelatihan dan evaluasi.
 - Membangun model klasifikasi menggunakan Custom CNN.
-- Menerapkan transfer learning menggunakan MobileNetV2.
-- Membandingkan performa kedua model berdasarkan metrik evaluasi.
-- Mengembangkan aplikasi web untuk mencoba prediksi model.
+- Menerapkan transfer learning dengan MobileNetV2.
+- Membandingkan hasil kedua model menggunakan metrik evaluasi klasifikasi.
+- Mengembangkan aplikasi web interaktif untuk mencoba model.
 
-## Dataset
+## 🗂️ Dataset
 
 Dataset yang digunakan adalah **Fresh and Stale Images of Fruits and Vegetables** dari Kaggle.
 
-- Sumber: [Kaggle – Fresh and Stale Images of Fruits and Vegetables](https://www.kaggle.com/datasets/raghavrpotdar/fresh-and-stale-images-of-fruits-and-vegetables)
-- Kategori: segar dan tidak segar.
-- Dataset tidak disimpan di repository karena ukuran file yang besar. Silakan unduh dari sumber aslinya.
-
-## Metodologi
-
-| Tahap | Keterangan |
+| Informasi | Keterangan |
 |---|---|
-| EDA | Memeriksa struktur dataset, distribusi kelas, dan contoh citra. |
-| Preprocessing | Menyiapkan label, ukuran citra, serta pembagian data train, validation, dan test. |
-| Custom CNN | Melatih CNN yang dirancang untuk klasifikasi pada dataset. |
-| MobileNetV2 | Menggunakan transfer learning dan fine-tuning. |
-| Evaluasi | Membandingkan performa kedua model pada data uji. |
-| Aplikasi | Mengintegrasikan model ke aplikasi berbasis Streamlit. |
+| Nama dataset | Fresh and Stale Images of Fruits and Vegetables |
+| Sumber | Kaggle |
+| Tipe data | Citra buah dan sayuran |
+| Target klasifikasi | Fresh dan Stale |
 
-## Model
+**Sumber dataset:** [Fresh and Stale Images of Fruits and Vegetables – Kaggle](https://www.kaggle.com/datasets/raghavrpotdar/fresh-and-stale-images-of-fruits-and-vegetables)
 
-**Custom CNN**  
-Model CNN yang dilatih untuk mempelajari fitur visual dari gambar buah dan sayuran.
+Dataset tidak disertakan dalam repository karena ukuran file. Unduh dataset dari sumber aslinya untuk menjalankan ulang eksperimen notebook.
 
-**MobileNetV2**  
-Model CNN ringan dengan bobot pretrained yang digunakan melalui pendekatan transfer learning.
+## 🔄 Alur Metodologi
 
-## Evaluasi
+1. **Exploratory Data Analysis (EDA)** — memeriksa struktur dataset, distribusi kelas, dan contoh gambar.
+2. **Preprocessing** — menyiapkan label, mengatur ukuran gambar menjadi 128 × 128 piksel, dan membagi data secara stratified.
+3. **Training Custom CNN** — melatih model CNN yang dirancang untuk dataset.
+4. **Training MobileNetV2** — menerapkan transfer learning menggunakan arsitektur MobileNetV2.
+5. **Evaluation** — mengevaluasi model pada data uji dan membandingkan metrik performanya.
+6. **Deployment** — mengintegrasikan model ke aplikasi FreshCheck berbasis Streamlit.
 
-Performa model dievaluasi menggunakan:
+Pembagian dataset yang digunakan pada tahap preprocessing adalah:
 
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
-- Classification Report
+| Subset | Proporsi |
+|---|---:|
+| Training | 70% |
+| Validation | 15% |
+| Testing | 15% |
 
-Hasil perbandingan akan ditampilkan berdasarkan keluaran eksperimen pada notebook evaluasi. Nilai metrik tidak dicantumkan sebelum hasil aktual tersedia.
+## 🧠 Model Deep Learning
 
-## Aplikasi Web
+### 1. Custom CNN
 
-Aplikasi **FreshCheck** dikembangkan menggunakan Streamlit dengan fitur:
+Model Convolutional Neural Network yang dibangun dan dilatih dari awal untuk mempelajari pola visual pada citra buah dan sayuran.
 
-- Prediksi kesegaran gambar menggunakan model yang tersedia.
-- Tampilan skor keyakinan prediksi.
-- Perbandingan metrik CNN dan MobileNetV2.
-- Eksplorasi ringkasan dataset.
+### 2. MobileNetV2
 
-Screenshot aplikasi dan tautan demo akan ditambahkan setelah aplikasi selesai diuji dan dipublikasikan.
+Arsitektur CNN ringan yang digunakan dengan pendekatan transfer learning. Model pretrained dimanfaatkan sebagai dasar ekstraksi fitur dan disesuaikan untuk tugas klasifikasi proyek.
 
-## Teknologi
+Kedua model disimpan dalam format Keras `.keras` untuk digunakan pada tahap evaluasi dan aplikasi.
 
-- Python
-- TensorFlow / Keras
-- Custom CNN
-- MobileNetV2
-- NumPy dan Pandas
-- Matplotlib dan Plotly
-- Streamlit
-- Google Colab
-- Visual Studio Code
+## 📊 Evaluasi Model
 
-## Struktur Repository
+Evaluasi dilakukan pada data uji menggunakan metrik berikut:
+
+- **Accuracy** — proporsi prediksi yang benar.
+- **Precision** — ketepatan prediksi pada setiap kelas.
+- **Recall** — kemampuan model menemukan data yang termasuk dalam kelas tertentu.
+- **F1-Score** — keseimbangan antara precision dan recall.
+- **Confusion Matrix** — ringkasan prediksi benar dan salah untuk setiap kelas.
+- **Classification Report** — laporan metrik klasifikasi per kelas.
+
+Hasil perbandingan eksperimen disimpan pada `artifacts/model_comparison.csv`. Silakan merujuk file tersebut untuk nilai metrik aktual; README ini tidak mencantumkan angka performa yang belum diverifikasi.
+
+## ✨ Fitur Aplikasi
+
+FreshCheck menyediakan beberapa halaman utama:
+
+- **Beranda** — pengantar dan ringkasan aplikasi.
+- **Klasifikasi Gambar** — mengunggah gambar untuk memperoleh hasil prediksi.
+- **Perbandingan Model** — melihat perbandingan hasil evaluasi CNN dan MobileNetV2.
+- **Dataset Explorer** — mengeksplorasi ringkasan dataset.
+- **Tentang Proyek** — informasi mengenai proyek dan metode yang digunakan.
+
+### 🚀 Live Demo
+
+Aplikasi dapat dicoba secara langsung melalui Streamlit:
+
+**[Launch FreshCheck App](https://fruit-vegetable-image-classification-fipnqbhjqpgk7yazymylad.streamlit.app/)**
+
+## 🛠️ Teknologi
+
+| Teknologi | Penggunaan |
+|---|---|
+| Python | Bahasa pemrograman |
+| TensorFlow / Keras | Pengembangan dan pemuatan model |
+| Custom CNN | Model klasifikasi |
+| MobileNetV2 | Transfer learning |
+| NumPy dan Pandas | Pengolahan data |
+| Matplotlib dan Plotly | Visualisasi |
+| Scikit-learn | Metrik dan evaluasi |
+| Streamlit | Aplikasi web |
+| Google Colab | Eksperimen dan pelatihan model |
+| Visual Studio Code | Pengembangan aplikasi |
+
+## 📁 Struktur Repository
 
 ```text
 fruit-vegetable-image-classification/
-├── artifacts/        # Metadata kelas dan hasil evaluasi
-├── assets/           # Aset dan screenshot aplikasi
-├── models/           # Model hasil pelatihan
-├── notebooks/        # Notebook eksperimen
-├── app.py            # Aplikasi Streamlit
-├── requirements.txt  # Dependensi proyek
-└── README.md
+├── .streamlit/             # Konfigurasi tampilan Streamlit
+├── artifacts/              # Metadata kelas dan hasil evaluasi
+│   ├── class_names.json
+│   └── model_comparison.csv
+├── assets/                 # Aset visual proyek
+├── models/                 # Model hasil pelatihan
+│   ├── cnn_model.keras
+│   └── mobilenetv2_model.keras
+├── notebooks/              # Notebook eksperimen
+│   ├── 01_eda.ipynb
+│   ├── 02_preprocessing.ipynb
+│   ├── 03_cnn.ipynb
+│   ├── 04_mobilenetv2.ipynb
+│   └── 05_evaluation.ipynb
+├── app.py                  # Aplikasi FreshCheck
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
 
-## Instalasi dan Menjalankan Aplikasi
+## 💻 Instalasi dan Menjalankan Aplikasi
 
-1. Clone repository:
+### Prasyarat
+
+- Python sesuai versi yang didukung oleh dependensi proyek.
+- Git.
+- File model dan artefak yang diperlukan aplikasi.
+
+### 1. Clone repository
 
 ```bash
 git clone https://github.com/NuurSyifa/fruit-vegetable-image-classification.git
 cd fruit-vegetable-image-classification
 ```
 
-2. Buat virtual environment dan aktifkan:
+### 2. Buat virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Windows:
+Aktifkan environment:
+
+**Windows**
 ```bash
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 ```
 
-macOS / Linux:
+**macOS / Linux**
 ```bash
 source .venv/bin/activate
 ```
 
-3. Instal dependensi:
+### 3. Instal dependensi
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Siapkan file model dan artefak pada folder yang sesuai:
+### 4. Pastikan file model dan artefak tersedia
+
+Aplikasi menggunakan file berikut:
 
 - `models/cnn_model.keras`
 - `models/mobilenetv2_model.keras`
 - `artifacts/class_names.json`
 - `artifacts/model_comparison.csv`
 
-5. Jalankan aplikasi:
+### 5. Jalankan aplikasi
 
 ```bash
 streamlit run app.py
 ```
 
-## Informasi Proyek
+## 🎓 Informasi Proyek
 
-- **Mata Kuliah:** Deep Learning
-- **Institusi:** Universitas Muhammadiyah Malang
-- **Topik:** Klasifikasi kesegaran buah dan sayuran
-- **Metode:** Custom CNN dan MobileNetV2
+| Detail | Keterangan |
+|---|---|
+| Nama proyek | Fruit & Vegetable Freshness Classification |
+| Nama aplikasi | FreshCheck |
+| Mata kuliah | Deep Learning |
+| Institusi | Universitas Muhammadiyah Malang |
+| Pengembang | Nuur Syifa |
+| Metode | Custom CNN dan MobileNetV2 |
 
-> Proyek ini dibuat untuk keperluan akademik dan edukasi. Hasil klasifikasi merupakan prediksi berdasarkan citra, bukan jaminan keamanan atau kualitas pangan.
+## 📚 Referensi
+
+1. [Fresh and Stale Images of Fruits and Vegetables – Kaggle Dataset](https://www.kaggle.com/datasets/raghavrpotdar/fresh-and-stale-images-of-fruits-and-vegetables)
+2. [MobileNetV2: Inverted Residuals and Linear Bottlenecks](https://arxiv.org/abs/1801.04381)
+3. [TensorFlow Documentation](https://www.tensorflow.org/)
+4. [Streamlit Documentation](https://docs.streamlit.io/)
+5. [Scikit-learn Documentation](https://scikit-learn.org/stable/)
+
+---
+
+> **Catatan:** FreshCheck merupakan proyek akademik untuk demonstrasi klasifikasi citra. Hasil prediksi model bukan jaminan keamanan, kelayakan konsumsi, atau kualitas pangan.
+
+<p align="center">
+  <strong>FreshCheck — Making freshness classification easier with Deep Learning 🍃</strong>
+</p>
