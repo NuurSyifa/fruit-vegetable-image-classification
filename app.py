@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import time
+import traceback
 from datetime import datetime
 
 import numpy as np
@@ -85,7 +86,6 @@ def load_class_names():
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
-            # supports {"0":"fresh", ...} and {"class_names":[...]}
             if "class_names" in data:
                 data = data["class_names"]
             else:
@@ -255,6 +255,8 @@ elif page == "Klasifikasi gambar":
                     results.append((model_name, idx, scores))
                 except Exception as exc:
                     st.error(f"Gagal menjalankan {model_name}: {exc}")
+                    st.code(traceback.format_exc())
+
             if results:
                 st.markdown("---")
                 st.markdown('<div class="section-kicker">SCAN RESULTS / 02</div>', unsafe_allow_html=True)
