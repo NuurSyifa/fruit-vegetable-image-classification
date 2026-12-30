@@ -1,102 +1,104 @@
 # 🍃 Fruit & Vegetable Freshness Classification
 
-### Comparing Custom CNN and MobileNetV2 for Image-Based Freshness Classification
+### Membandingkan Custom CNN dan MobileNetV2 untuk Klasifikasi Kesegaran Buah dan Sayuran
 
-A deep learning final project that explores image classification of fresh and stale fruits and vegetables using two model architectures: a **Custom Convolutional Neural Network (CNN)** and **MobileNetV2**.
+Proyek akhir deep learning ini membahas klasifikasi citra buah dan sayuran ke dalam kategori segar dan tidak segar menggunakan dua arsitektur, yaitu **Custom Convolutional Neural Network (CNN)** dan **MobileNetV2**.
 
-The project includes dataset exploration, preprocessing, model training, evaluation, and a Streamlit-based web application.
+Proyek mencakup eksplorasi dataset, preprocessing, pelatihan model, evaluasi, serta pengembangan aplikasi web menggunakan Streamlit.
 
 ---
 
-## 📌 Project Overview
+## 📌 Gambaran Umum Proyek
 
-Freshness classification from images is an image-recognition task in which a model learns visual patterns from labeled fruit and vegetable images. This project compares a CNN built for the task with MobileNetV2 using transfer learning.
+Klasifikasi kesegaran melalui citra merupakan tugas pengenalan gambar. Model mempelajari pola visual dari gambar buah dan sayuran yang telah diberi label. Pada proyek ini, performa CNN yang dibangun untuk tugas klasifikasi dibandingkan dengan MobileNetV2 yang menggunakan pendekatan transfer learning.
 
-The goal is to evaluate both approaches under the same dataset split and present their predictions and evaluation results through a simple web interface.
+Tujuan perbandingan ini adalah mengevaluasi kedua pendekatan menggunakan pembagian dataset yang sama dan menampilkan hasil prediksi serta evaluasi melalui aplikasi web.
 
-## 🎯 Objectives
+## 🎯 Tujuan
 
-- Explore and prepare a fruit and vegetable image dataset.
-- Build and train a custom CNN image-classification model.
-- Apply transfer learning with MobileNetV2.
-- Evaluate and compare both models using classification metrics.
-- Develop an interactive application for image prediction and model comparison.
+- Mengeksplorasi dan menyiapkan dataset citra buah dan sayuran.
+- Membangun serta melatih model klasifikasi menggunakan CNN.
+- Menerapkan transfer learning menggunakan MobileNetV2.
+- Mengevaluasi dan membandingkan kedua model dengan metrik klasifikasi.
+- Mengembangkan aplikasi interaktif untuk prediksi gambar dan perbandingan model.
 
 ## 🗂️ Dataset
 
-**Dataset:** Fresh and Stale Images of Fruits and Vegetables  
-**Source:** Kaggle  
-**Link:** [Open dataset on Kaggle](https://www.kaggle.com/datasets/raghavrpotdar/fresh-and-stale-images-of-fruits-and-vegetables)
+**Nama Dataset:** Fresh and Stale Images of Fruits and Vegetables  
+**Sumber:** Kaggle  
+**Tautan:** [Buka dataset di Kaggle](https://www.kaggle.com/datasets/raghavrpotdar/fresh-and-stale-images-of-fruits-and-vegetables)
 
-The dataset contains images intended for fresh-versus-stale classification. The final image count, class distribution, and exact class labels used by the experiments should be taken from the preprocessing outputs in this repository.
+Dataset berisi gambar yang digunakan untuk klasifikasi kategori segar dan tidak segar. Jumlah akhir gambar, distribusi kelas, dan label yang digunakan dalam eksperimen akan mengacu pada hasil preprocessing.
 
-> The dataset itself is not included in this repository because of its size. Please download it from the original Kaggle source.
+> Dataset tidak disertakan langsung dalam repository karena ukuran filenya cukup besar. Dataset dapat diunduh melalui tautan sumber Kaggle di atas.
 
-## 🔬 Workflow
+## 🔬 Alur Pengerjaan
 
-1. **Exploratory Data Analysis (EDA):** inspect the dataset structure, image counts, class distribution, and sample images.
-2. **Preprocessing:** validate image files, prepare labels, split the data, and configure the image input pipeline.
-3. **CNN training:** train a custom convolutional neural network.
-4. **MobileNetV2 training:** use a pretrained MobileNetV2 backbone and fine-tune it for the classification task.
-5. **Evaluation:** evaluate both models on the same test split and compare their results.
-6. **Deployment:** provide an interactive Streamlit application for image classification and model comparison.
+1. **Exploratory Data Analysis (EDA):** memeriksa struktur dataset, jumlah gambar, distribusi kelas, dan contoh gambar.
+2. **Preprocessing:** memvalidasi file gambar, menyiapkan label, membagi dataset, dan mengatur pipeline input gambar.
+3. **Pelatihan CNN:** melatih model Convolutional Neural Network yang dibangun untuk proyek ini.
+4. **Pelatihan MobileNetV2:** menggunakan MobileNetV2 pretrained dan melakukan fine-tuning untuk tugas klasifikasi.
+5. **Evaluasi:** menguji kedua model pada data uji yang sama dan membandingkan hasilnya.
+6. **Deployment:** menyediakan aplikasi Streamlit interaktif untuk klasifikasi gambar dan perbandingan model.
 
-## 🧠 Models
+## 🧠 Arsitektur Model
 
 ### Custom CNN
-A convolutional neural network trained for the fruit and vegetable freshness classification task. Its convolution and pooling layers learn image features from the training data.
+
+Convolutional Neural Network yang dilatih untuk tugas klasifikasi kesegaran buah dan sayuran. Lapisan konvolusi dan pooling digunakan untuk mempelajari fitur visual dari data pelatihan.
 
 ### MobileNetV2
-A lightweight convolutional architecture initialized with pretrained ImageNet weights. Transfer learning is used to adapt the feature extractor to this project's classes.
 
-## 📊 Evaluation
+Arsitektur convolutional neural network ringan yang menggunakan bobot pretrained ImageNet. Transfer learning diterapkan untuk menyesuaikan ekstraksi fitur dengan kelas pada proyek ini.
 
-The models are compared using metrics calculated on the held-out test set:
+## 📊 Evaluasi Model
+
+Kedua model dibandingkan menggunakan metrik yang dihitung pada data uji:
 
 - Accuracy
-- Macro precision
-- Macro recall
-- Macro F1-score
-- Confusion matrix
-- Classification report
+- Macro Precision
+- Macro Recall
+- Macro F1-Score
+- Confusion Matrix
+- Classification Report
 
-**Final metric values will be documented from the actual evaluation output.** No benchmark values are stated here until the exported evaluation file is added.
+**Nilai akhir metrik akan diisi berdasarkan hasil evaluasi eksperimen yang sebenarnya.** Angka performa tidak dicantumkan sebelum file hasil evaluasi tersedia.
 
-## 🖥️ Web Application
+## 🖥️ Aplikasi Web
 
-The planned Streamlit interface includes:
+Antarmuka Streamlit dirancang memiliki fitur berikut:
 
-- **Home dashboard:** project overview and available model information.
-- **Image classification:** upload an image and view predictions.
-- **Model comparison:** inspect evaluation metrics and charts.
-- **Dataset explorer:** view class distribution from preprocessing artifacts.
-- **About:** project objectives and technologies.
+- **Dashboard Beranda:** ringkasan proyek dan informasi ketersediaan model.
+- **Klasifikasi Gambar:** mengunggah gambar dan melihat hasil prediksi.
+- **Perbandingan Model:** melihat metrik evaluasi dan grafik perbandingan.
+- **Dataset Explorer:** melihat distribusi kelas berdasarkan hasil preprocessing.
+- **Tentang Proyek:** informasi tujuan dan teknologi yang digunakan.
 
-Screenshots and the public demo URL will be added after the application has been tested and deployed.
+Screenshot aplikasi dan tautan demo publik akan ditambahkan setelah aplikasi selesai diuji dan di-deploy.
 
-## 🛠️ Technology Stack
+## 🛠️ Teknologi yang Digunakan
 
 - Python
 - TensorFlow / Keras
 - Custom CNN
 - MobileNetV2
-- NumPy and Pandas
+- NumPy dan Pandas
 - Matplotlib
 - Streamlit
 - Plotly
 - Google Colab
 - Visual Studio Code
 
-## 🚀 Run Locally
+## 🚀 Instalasi dan Menjalankan Aplikasi
 
-### 1. Clone this repository
+### 1. Clone repository
 
 ```bash
 git clone https://github.com/NuurSyifa/fruit-vegetable-image-classification.git
 cd fruit-vegetable-image-classification
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Buat dan aktifkan virtual environment
 
 Windows:
 
@@ -112,53 +114,53 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Instal library yang dibutuhkan
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Add the required model and artifact files
+### 4. Siapkan file model dan artefak
 
-Place the trained model files and metadata in the paths expected by the application:
+Letakkan file model hasil pelatihan dan metadata pada lokasi yang dibaca aplikasi:
 
 - `models/cnn_model.keras`
 - `models/mobilenetv2_model.keras`
 - `artifacts/class_names.json`
 - `artifacts/model_comparison.csv`
 
-The dataset and trained model files are not bundled in this README update. Large model files may need Git LFS or external storage.
+Dataset dan file model hasil pelatihan tidak disertakan dalam pembaruan README ini. Jika ukuran model terlalu besar, gunakan Git LFS atau penyimpanan eksternal.
 
-### 5. Start the Streamlit application
+### 5. Jalankan aplikasi Streamlit
 
 ```bash
 streamlit run app.py
 ```
 
-## 📁 Repository Structure
+## 📁 Struktur Repository
 
 ```text
 fruit-vegetable-image-classification/
-├── artifacts/       # Class labels and evaluation outputs
-├── assets/          # Application screenshots and visuals
-├── models/          # Trained model files (not committed by default)
-├── notebooks/       # EDA, preprocessing, training, and evaluation
-├── app.py           # Streamlit application
-├── requirements.txt # Python dependencies
+├── artifacts/       # Label kelas dan hasil evaluasi
+├── assets/          # Screenshot aplikasi dan aset visual
+├── models/          # File model hasil pelatihan
+├── notebooks/       # Notebook EDA, preprocessing, training, evaluasi
+├── app.py           # Aplikasi Streamlit
+├── requirements.txt # Daftar dependensi Python
 └── README.md
 ```
 
-## ⚠️ Disclaimer
+## ⚠️ Catatan Penggunaan
 
-This project is developed for academic and educational purposes. Model predictions are based on visual patterns learned from the dataset and are not a guarantee of food safety or actual product quality. Prediction results may be affected by lighting, image quality, background, and differences between uploaded images and the training data.
+Proyek ini dikembangkan untuk keperluan akademik dan edukasi. Prediksi model didasarkan pada pola visual yang dipelajari dari dataset dan bukan jaminan keamanan pangan atau kualitas produk yang sebenarnya. Hasil prediksi dapat dipengaruhi oleh pencahayaan, kualitas gambar, latar belakang, serta perbedaan gambar yang diunggah dengan data pelatihan.
 
-## 👩‍💻 Project Information
+## 👩‍💻 Informasi Proyek
 
-- **Project:** Fruit & Vegetable Freshness Classification
-- **Course:** Deep Learning
-- **Institution:** Universitas Muhammadiyah Malang
-- **Approach:** Image classification with CNN and MobileNetV2
+- **Proyek:** Fruit & Vegetable Freshness Classification
+- **Mata Kuliah:** Deep Learning
+- **Institusi:** Universitas Muhammadiyah Malang
+- **Metode:** Klasifikasi citra menggunakan CNN dan MobileNetV2
 
 ---
 
-*Made for learning and experimentation with deep learning.*
+*Dikembangkan untuk pembelajaran dan eksperimen deep learning.*
