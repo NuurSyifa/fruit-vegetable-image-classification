@@ -1,11 +1,11 @@
 from pathlib import Path
 import json
 import time
-import traceback
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
+import plotly.express as px
 import streamlit as st
 from PIL import Image
 
@@ -77,7 +77,6 @@ footer { visibility:hidden; }
 def first_existing(paths):
     return next((p for p in paths if p.exists()), None)
 
-
 @st.cache_data
 def load_class_names():
     path = first_existing(CLASS_PATHS)
@@ -86,6 +85,7 @@ def load_class_names():
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
+            # supports {"0":"fresh", ...} and {"class_names":[...]}
             if "class_names" in data:
                 data = data["class_names"]
             else:
@@ -93,7 +93,6 @@ def load_class_names():
         return [str(x) for x in data]
     except Exception:
         return []
-
 
 @st.cache_data
 def load_metrics():
@@ -105,12 +104,10 @@ def load_metrics():
     except Exception:
         return pd.DataFrame()
 
-
 @st.cache_resource(show_spinner="Memuat model deep learning...")
 def load_model(path_string):
     import tensorflow as tf
     return tf.keras.models.load_model(path_string, compile=False)
-
 
 def predict_one(model, image):
     img = image.convert("RGB").resize(IMAGE_SIZE)
@@ -119,14 +116,11 @@ def predict_one(model, image):
     pred = np.asarray(model.predict(arr, verbose=0))[0]
     return pred
 
-
 def pretty_label(label):
     return str(label).replace("_", " ").replace("-", " ").title()
 
-
 def model_available(path):
     return path.exists()
-
 
 def metric_column(df, options):
     lower = {str(c).lower(): c for c in df.columns}
@@ -138,62 +132,56 @@ def metric_column(df, options):
             return c
     return None
 
-
 def show_metric_cards(metrics):
     if metrics.empty:
         st.info("File model_comparison.csv belum ditemukan. Salin file hasil evaluasi dari folder artifacts.")
         return
-
     model_col = metric_column(metrics, ["model", "nama_model"])
     acc_col = metric_column(metrics, ["accuracy", "test_accuracy"])
     f1_col = metric_column(metrics, ["macro_f1", "f1_macro", "f1"])
     p_col = metric_column(metrics, ["macro_precision", "precision_macro"])
     r_col = metric_column(metrics, ["macro_recall", "recall_macro"])
-
     if model_col is None:
         st.dataframe(metrics, use_container_width=True, hide_index=True)
         return
-
     st.dataframe(metrics, use_container_width=True, hide_index=True)
-
     if acc_col:
         chart = metrics[[model_col, acc_col]].copy()
         chart[acc_col] = pd.to_numeric(chart[acc_col], errors="coerce")
-        chart = chart.dropna().set_index(model_col)
+        chart = chart.dropna()
         if not chart.empty:
-            st.markdown("#### Akurasi pada data test")
-            st.bar_chart(chart, y=acc_col)
-
+            fig = px.bar(chart, x=model_col, y=acc_col, color=model_col, text_auto=".3f",
+                         title="Akurasi pada data test", template="plotly_dark")
+            fig.update_layout(showlegend=False, paper_bgcolor="rgba(0,0,0,0)",
+                              plot_bgcolor="rgba(0,0,0,0)", yaxis_range=[0,1.05],
+                              margin=dict(l=10,r=10,t=55,b=10))
+            st.plotly_chart(fig, use_container_width=True)
     selected = [c for c in [p_col, r_col, f1_col] if c]
     if selected:
         plot_df = metrics[[model_col] + selected].copy()
         for c in selected:
             plot_df[c] = pd.to_numeric(plot_df[c], errors="coerce")
-        plot_df = plot_df.set_index(model_col).T
-        if not plot_df.empty:
-            st.markdown("#### Perbandingan metrik evaluasi")
-            st.bar_chart(plot_df)
-
+        long_df = plot_df.melt(id_vars=model_col, var_name="Metrik", value_name="Skor").dropna()
+        if not long_df.empty:
+            fig = px.bar(long_df, x="Metrik", y="Skor", color=model_col, barmode="group",
+                         text_auto=".3f", title="Perbandingan metrik evaluasi", template="plotly_dark")
+            fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                              yaxis_range=[0,1.05], margin=dict(l=10,r=10,t=55,b=10))
+            st.plotly_chart(fig, use_container_width=True)
 
 # ------------------------- SIDEBAR -------------------------
 class_names = load_class_names()
 metrics = load_metrics()
-
 with st.sidebar:
     st.markdown("## 🍃 FreshCheck")
     st.caption("PRODUCE INTELLIGENCE / DEEP LEARNING")
-    page = st.radio(
-        "NAVIGASI",
-        ["Beranda", "Klasifikasi gambar", "Perbandingan model", "Dataset Explorer", "Tentang proyek"],
-        label_visibility="collapsed",
-    )
+    page = st.radio("NAVIGASI", ["Beranda", "Klasifikasi gambar", "Perbandingan model", "Dataset Explorer", "Tentang proyek"], label_visibility="collapsed")
     st.markdown("---")
     st.markdown("**STATUS MODEL**")
     st.markdown(f"🟢 CNN · {'Siap' if model_available(CNN_PATH) else 'Belum ada file'}")
     st.markdown(f"🟢 MobileNetV2 · {'Siap' if model_available(MOBILE_PATH) else 'Belum ada file'}")
     st.markdown("---")
     st.caption("Alat klasifikasi untuk penelitian dan edukasi. Bukan pengganti pemeriksaan ahli pangan.")
-
 
 # ------------------------- PAGE: HOME -------------------------
 if page == "Beranda":
@@ -204,60 +192,39 @@ if page == "Beranda":
       <p>FreshCheck membandingkan model CNN dan MobileNetV2 untuk mengklasifikasikan citra buah dan sayuran ke dalam kategori segar dan tidak segar.</p>
     </div>
     """, unsafe_allow_html=True)
-
     st.write("")
     total_models = int(CNN_PATH.exists()) + int(MOBILE_PATH.exists())
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown(
-            f'<div class="metric-card"><div class="metric-label">Model tersedia</div><div class="metric-value">{total_models}/2</div><div class="metric-note">CNN & MobileNetV2</div></div>',
-            unsafe_allow_html=True,
-        )
-    with c2:
-        st.markdown(
-            f'<div class="metric-card"><div class="metric-label">Jumlah kelas</div><div class="metric-value">{len(class_names) if class_names else "—"}</div><div class="metric-note">Diambil dari class_names.json</div></div>',
-            unsafe_allow_html=True,
-        )
-    with c3:
-        st.markdown(
-            f'<div class="metric-card"><div class="metric-label">Metrik evaluasi</div><div class="metric-value">{len(metrics.columns) if not metrics.empty else "—"}</div><div class="metric-note">Kolom pada hasil evaluasi</div></div>',
-            unsafe_allow_html=True,
-        )
-
+    c1,c2,c3 = st.columns(3)
+    with c1: st.markdown(f'<div class="metric-card"><div class="metric-label">Model tersedia</div><div class="metric-value">{total_models}/2</div><div class="metric-note">CNN & MobileNetV2</div></div>', unsafe_allow_html=True)
+    with c2: st.markdown(f'<div class="metric-card"><div class="metric-label">Jumlah kelas</div><div class="metric-value">{len(class_names) if class_names else "—"}</div><div class="metric-note">Diambil dari class_names.json</div></div>', unsafe_allow_html=True)
+    with c3: st.markdown(f'<div class="metric-card"><div class="metric-label">Metrik evaluasi</div><div class="metric-value">{len(metrics.columns) if not metrics.empty else "—"}</div><div class="metric-note">Kolom pada hasil evaluasi</div></div>', unsafe_allow_html=True)
     st.write("")
     st.markdown('<div class="section-kicker">START HERE</div>', unsafe_allow_html=True)
     st.subheader("Dari foto menjadi insight.")
-    a, b, c = st.columns(3)
+    a,b,c = st.columns(3)
     with a:
         st.markdown('<div class="panel"><div class="eyebrow">01 / UPLOAD</div><h3>Tambahkan foto</h3><p class="small-muted">Unggah citra buah atau sayuran dalam format JPG, JPEG, atau PNG.</p></div>', unsafe_allow_html=True)
     with b:
         st.markdown('<div class="panel"><div class="eyebrow">02 / ANALYZE</div><h3>Jalankan model</h3><p class="small-muted">Bandingkan hasil CNN dan MobileNetV2 pada gambar yang sama.</p></div>', unsafe_allow_html=True)
     with c:
         st.markdown('<div class="panel"><div class="eyebrow">03 / REVIEW</div><h3>Baca hasilnya</h3><p class="small-muted">Lihat kelas prediksi, skor keyakinan, dan distribusi skor tiap kelas.</p></div>', unsafe_allow_html=True)
-
     st.write("")
     st.markdown("### Performa model pada data test")
     show_metric_cards(metrics)
-
 
 # ------------------------- PAGE: CLASSIFY -------------------------
 elif page == "Klasifikasi gambar":
     st.markdown('<div class="section-kicker">SMART SCAN / 01</div>', unsafe_allow_html=True)
     st.title("Freshness scanner")
     st.caption("Unggah satu gambar untuk memperoleh prediksi dari model yang sudah dilatih.")
-
     left, right = st.columns([1.05, 1], gap="large")
     with left:
-        uploaded = st.file_uploader("Pilih gambar buah atau sayuran", type=["jpg", "jpeg", "png", "webp"])
-        selected_models = st.multiselect(
-            "Model yang digunakan",
-            ["CNN", "MobileNetV2"],
-            default=["CNN", "MobileNetV2"],
-        )
+        uploaded = st.file_uploader("Pilih gambar buah atau sayuran", type=["jpg","jpeg","png","webp"])
+        selected_models = st.multiselect("Model yang digunakan", ["CNN", "MobileNetV2"],
+                                         default=["CNN", "MobileNetV2"])
         if uploaded:
             image = Image.open(uploaded).convert("RGB")
             st.image(image, caption="Gambar yang diunggah", use_container_width=True)
-
     with right:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
         st.markdown("#### Scan settings")
@@ -265,20 +232,14 @@ elif page == "Klasifikasi gambar":
         st.markdown(f"**Kelas terdeteksi**  \n{', '.join(pretty_label(x) for x in class_names) if class_names else 'Belum tersedia'}")
         st.markdown("**Output**  \nPrediksi kelas dan skor setiap kelas")
         st.markdown('</div>', unsafe_allow_html=True)
-        run = st.button(
-            "✦  Analisis gambar",
-            type="primary",
-            use_container_width=True,
-            disabled=not (uploaded and selected_models),
-        )
-
+        run = st.button("✦  Analisis gambar", type="primary", use_container_width=True,
+                        disabled=not (uploaded and selected_models))
     if uploaded and run:
         if not class_names:
             st.error("class_names.json belum ditemukan. Letakkan file tersebut di folder artifacts atau models.")
         else:
             image = Image.open(uploaded).convert("RGB")
             results = []
-
             for model_name in selected_models:
                 path = CNN_PATH if model_name == "CNN" else MOBILE_PATH
                 if not path.exists():
@@ -288,16 +249,12 @@ elif page == "Klasifikasi gambar":
                     model = load_model(str(path))
                     scores = predict_one(model, image)
                     if len(scores) != len(class_names):
-                        st.error(
-                            f"Jumlah output {model_name} ({len(scores)}) tidak sama dengan jumlah kelas ({len(class_names)}). Periksa class_names.json."
-                        )
+                        st.error(f"Jumlah output {model_name} ({len(scores)}) tidak sama dengan jumlah kelas ({len(class_names)}). Periksa class_names.json.")
                         continue
                     idx = int(np.argmax(scores))
                     results.append((model_name, idx, scores))
                 except Exception as exc:
                     st.error(f"Gagal menjalankan {model_name}: {exc}")
-                    st.code(traceback.format_exc())
-
             if results:
                 st.markdown("---")
                 st.markdown('<div class="section-kicker">SCAN RESULTS / 02</div>', unsafe_allow_html=True)
@@ -307,41 +264,26 @@ elif page == "Klasifikasi gambar":
                     confidence = float(scores[idx]) * 100
                     with col:
                         st.markdown(f"### {model_name}")
-                        st.markdown(
-                            f'<div class="result-fresh"><div class="small-muted">PREDIKSI TERATAS</div><h2 style="margin:4px 0">{label}</h2><b>{confidence:.2f}%</b> skor model</div>',
-                            unsafe_allow_html=True,
-                        )
-                        chart_df = pd.DataFrame({
-                            "Kelas": [pretty_label(x) for x in class_names],
-                            "Skor": scores,
-                        })
-                        st.markdown("**Distribusi skor prediksi**")
-                        st.bar_chart(chart_df.set_index("Kelas"), y="Skor")
-
-                record = {
-                    "Waktu": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "File": uploaded.name,
-                }
+                        st.markdown(f'<div class="result-fresh"><div class="small-muted">PREDIKSI TERATAS</div><h2 style="margin:4px 0">{label}</h2><b>{confidence:.2f}%</b> skor model</div>', unsafe_allow_html=True)
+                        chart_df = pd.DataFrame({"Kelas":[pretty_label(x) for x in class_names], "Skor":scores})
+                        fig = px.bar(chart_df, x="Skor", y="Kelas", orientation="h", text_auto=".2%",
+                                     title="Distribusi skor", template="plotly_dark")
+                        fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                                          xaxis_range=[0,1], margin=dict(l=5,r=5,t=45,b=5), height=280)
+                        st.plotly_chart(fig, use_container_width=True)
+                record = {"Waktu":datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "File":uploaded.name}
                 for name, idx, scores in results:
                     record[name] = pretty_label(class_names[idx])
-                    record[f"{name} confidence"] = round(float(scores[idx]) * 100, 2)
+                    record[f"{name} confidence"] = round(float(scores[idx])*100, 2)
                 st.session_state.setdefault("history", []).append(record)
-                st.caption(
-                    "Catatan: skor model bukan jaminan kondisi sebenarnya. Hasil dipengaruhi kualitas foto, pencahayaan, dan kemiripan data dengan dataset pelatihan."
-                )
-
+                st.caption("Catatan: skor model bukan jaminan kondisi sebenarnya. Hasil dipengaruhi kualitas foto, pencahayaan, dan kemiripan data dengan dataset pelatihan.")
     if st.session_state.get("history"):
         st.markdown("---")
         st.subheader("Riwayat prediksi sesi ini")
         hist = pd.DataFrame(st.session_state["history"])
         st.dataframe(hist, use_container_width=True, hide_index=True)
-        st.download_button(
-            "Unduh riwayat CSV",
-            hist.to_csv(index=False).encode("utf-8-sig"),
-            "freshcheck_prediction_history.csv",
-            "text/csv",
-        )
-
+        st.download_button("Unduh riwayat CSV", hist.to_csv(index=False).encode("utf-8-sig"),
+                           "freshcheck_prediction_history.csv", "text/csv")
 
 # ------------------------- PAGE: COMPARE -------------------------
 elif page == "Perbandingan model":
@@ -349,27 +291,20 @@ elif page == "Perbandingan model":
     st.title("Dua arsitektur. Satu benchmark.")
     st.caption("Perbandingan menggunakan metrik evaluasi yang tersimpan dari notebook.")
     show_metric_cards(metrics)
-
     if metrics.empty:
         st.info("Belum ada hasil evaluasi. Pastikan model_comparison.csv sudah disalin ke folder artifacts.")
-
     st.markdown("---")
     st.subheader("Tentang metrik")
-    m1, m2, m3 = st.columns(3)
-    with m1:
-        st.markdown('<div class="panel"><b>Accuracy</b><p class="small-muted">Proporsi seluruh prediksi yang benar.</p></div>', unsafe_allow_html=True)
-    with m2:
-        st.markdown('<div class="panel"><b>Macro Precision / Recall</b><p class="small-muted">Rata-rata performa tiap kelas dengan bobot yang sama.</p></div>', unsafe_allow_html=True)
-    with m3:
-        st.markdown('<div class="panel"><b>Macro F1</b><p class="small-muted">Rata-rata harmonik precision dan recall tiap kelas.</p></div>', unsafe_allow_html=True)
-
+    m1,m2,m3 = st.columns(3)
+    with m1: st.markdown('<div class="panel"><b>Accuracy</b><p class="small-muted">Proporsi seluruh prediksi yang benar.</p></div>', unsafe_allow_html=True)
+    with m2: st.markdown('<div class="panel"><b>Macro Precision / Recall</b><p class="small-muted">Rata-rata performa tiap kelas dengan bobot yang sama.</p></div>', unsafe_allow_html=True)
+    with m3: st.markdown('<div class="panel"><b>Macro F1</b><p class="small-muted">Rata-rata harmonik precision dan recall tiap kelas.</p></div>', unsafe_allow_html=True)
 
 # ------------------------- PAGE: DATASET -------------------------
 elif page == "Dataset Explorer":
     st.markdown('<div class="section-kicker">DATA INTELLIGENCE / 03</div>', unsafe_allow_html=True)
     st.title("Dataset explorer")
     st.caption("Ringkasan distribusi kelas berdasarkan file split hasil preprocessing.")
-
     split_files = ["train.csv", "val.csv", "test.csv"]
     frames = []
     for filename in split_files:
@@ -377,32 +312,29 @@ elif page == "Dataset Explorer":
         if p.exists():
             try:
                 df = pd.read_csv(p)
-                df["split"] = filename.replace(".csv", "")
+                df["split"] = filename.replace(".csv","")
                 frames.append(df)
             except Exception:
                 pass
-
     if frames:
         all_df = pd.concat(frames, ignore_index=True)
         st.metric("Total gambar tercatat", f"{len(all_df):,}")
         possible_label = metric_column(all_df, ["label", "class", "class_name", "category"])
         if possible_label:
             counts = all_df[possible_label].astype(str).value_counts().rename_axis("Kelas").reset_index(name="Jumlah")
-            st.markdown("#### Distribusi gambar per kelas")
-            st.bar_chart(counts.set_index("Kelas"), y="Jumlah")
+            fig = px.bar(counts, x="Kelas", y="Jumlah", color="Kelas", text="Jumlah",
+                         title="Distribusi gambar per kelas", template="plotly_dark")
+            fig.update_layout(showlegend=False, paper_bgcolor="rgba(0,0,0,0)",
+                              plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10,r=10,t=55,b=10))
+            st.plotly_chart(fig, use_container_width=True)
             st.dataframe(counts, use_container_width=True, hide_index=True)
         else:
             st.dataframe(all_df.head(100), use_container_width=True)
     else:
         st.info("File train.csv, val.csv, dan test.csv belum ditemukan di folder artifacts. Halaman ini akan aktif setelah file split disalin.")
-
     st.markdown("---")
     st.subheader("Struktur data yang dibutuhkan")
-    st.code(
-        "artifacts/\\n├── class_names.json\\n├── model_comparison.csv\\n├── train.csv        (opsional)\\n├── val.csv          (opsional)\\n└── test.csv         (opsional)",
-        language="text",
-    )
-
+    st.code("artifacts/\\n├── class_names.json\\n├── model_comparison.csv\\n├── train.csv        (opsional)\\n├── val.csv          (opsional)\\n└── test.csv         (opsional)", language="text")
 
 # ------------------------- PAGE: ABOUT -------------------------
 else:
@@ -420,7 +352,7 @@ else:
     ### Teknologi
     - Python dan TensorFlow / Keras
     - Streamlit untuk aplikasi web
-    - Streamlit charts untuk visualisasi metrik
+    - Plotly untuk visualisasi metrik
     - Pillow dan NumPy untuk pemrosesan citra
 
     ### Catatan penggunaan
