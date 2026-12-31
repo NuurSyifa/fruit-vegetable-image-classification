@@ -59,6 +59,26 @@ Dataset yang digunakan adalah **Fresh and Stale Images of Fruits and Vegetables*
 
 Dataset tidak disertakan dalam repository karena ukuran file. Unduh dataset dari sumber aslinya untuk menjalankan ulang eksperimen notebook.
 
+### Contoh Citra Dataset
+
+Berikut beberapa contoh citra dari kelas fresh dan stale yang digunakan dalam eksperimen.
+
+<p align="center">
+  <img src="assets/screenshots/dataset_samples.webp" alt="Contoh citra dataset buah dan sayuran fresh dan stale" width="900">
+</p>
+
+### Distribusi Dataset
+
+Visualisasi berikut menunjukkan distribusi jumlah data pada setiap kelas dan pembagian subset setelah preprocessing.
+
+<p align="center">
+  <img src="assets/screenshots/data_split.webp" alt="Jumlah data pada training, validation, dan testing" width="700">
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/class_distribution.webp" alt="Distribusi citra pada setiap kelas" width="900">
+</p>
+
 ## 🔄 Alur Metodologi
 
 1. **Exploratory Data Analysis (EDA)** — memeriksa struktur dataset, distribusi kelas, dan contoh gambar.
@@ -88,6 +108,18 @@ Arsitektur CNN ringan yang digunakan dengan pendekatan transfer learning. Model 
 
 Kedua model disimpan dalam format Keras `.keras` untuk digunakan pada tahap evaluasi dan aplikasi.
 
+### Kurva Training CNN
+
+<p align="center">
+  <img src="assets/screenshots/cnn_training.webp" alt="Kurva accuracy dan loss training CNN" width="900">
+</p>
+
+### Kurva Training MobileNetV2
+
+<p align="center">
+  <img src="assets/screenshots/mobilenetv2_training.webp" alt="Kurva accuracy dan loss training MobileNetV2" width="900">
+</p>
+
 ## 📊 Evaluasi Model
 
 Evaluasi dilakukan pada data uji menggunakan metrik berikut:
@@ -99,7 +131,17 @@ Evaluasi dilakukan pada data uji menggunakan metrik berikut:
 - **Confusion Matrix** — ringkasan prediksi benar dan salah untuk setiap kelas.
 - **Classification Report** — laporan metrik klasifikasi per kelas.
 
-Hasil perbandingan eksperimen disimpan pada `artifacts/model_comparison.csv`. Silakan merujuk file tersebut untuk nilai metrik aktual; README ini tidak mencantumkan angka performa yang belum diverifikasi.
+Hasil perbandingan eksperimen disimpan pada `artifacts/model_comparison.csv`. Visualisasi berikut memperlihatkan perbandingan metrik kedua model berdasarkan hasil eksperimen.
+
+<p align="center">
+  <img src="assets/screenshots/model_comparison.webp" alt="Perbandingan performa CNN dan MobileNetV2" width="900">
+</p>
+
+Confusion matrix digunakan untuk melihat prediksi benar dan kesalahan klasifikasi pada masing-masing kelas.
+
+<p align="center">
+  <img src="assets/screenshots/confusion_matrix.webp" alt="Confusion matrix CNN dan MobileNetV2" width="1000">
+</p>
 
 ## ✨ Fitur Aplikasi
 
@@ -116,6 +158,26 @@ FreshCheck menyediakan beberapa halaman utama:
 Aplikasi dapat dicoba secara langsung melalui Streamlit:
 
 **[Launch FreshCheck App](https://fruit-vegetable-image-classification-fipnqbhjqpgk7yazymylad.streamlit.app/)**
+
+### Preview Aplikasi
+
+**Klasifikasi gambar** — pengguna dapat mengunggah citra dan memilih model untuk memperoleh prediksi.
+
+<p align="center">
+  <img src="assets/screenshots/classification.webp" alt="Halaman klasifikasi gambar FreshCheck" width="900">
+</p>
+
+**Hasil prediksi** — tampilan hasil prediksi dari CNN dan MobileNetV2.
+
+<p align="center">
+  <img src="assets/screenshots/prediction_result.webp" alt="Hasil prediksi FreshCheck dari kedua model" width="900">
+</p>
+
+**Dataset Explorer** — ringkasan distribusi kelas pada dataset.
+
+<p align="center">
+  <img src="assets/screenshots/dataset_explorer.webp" alt="Halaman Dataset Explorer FreshCheck" width="900">
+</p>
 
 ## 🛠️ Teknologi
 
@@ -140,7 +202,8 @@ fruit-vegetable-image-classification/
 ├── artifacts/              # Metadata kelas dan hasil evaluasi
 │   ├── class_names.json
 │   └── model_comparison.csv
-├── assets/                 # Aset visual proyek
+├── assets/
+│   └── screenshots/        # Screenshot dataset, training, evaluasi, dan aplikasi
 ├── models/                 # Model hasil pelatihan
 │   ├── cnn_model.keras
 │   └── mobilenetv2_model.keras
